@@ -1,4 +1,7 @@
 import SwiftUI
+import SwiftData
+
+
 
 struct PeopleListView: View {
     let people = Person.sampleData
@@ -29,6 +32,17 @@ struct PeopleListView: View {
                         }
                     }
                 }
+                
+                Section("Contacts"){
+                    
+                    NavigationLink(destination: ContactsListView()){
+                        Text("Family")
+
+                    }
+                    Text("Work")
+                    Text("Friends")
+                    
+                }
             }
             .navigationTitle("Directory")
         }
@@ -57,6 +71,19 @@ struct PersonRowView: View {
     }
 }
 
+struct ContactsListView: View {
+    var body: some View {
+        Text("Contacts")
+        
+        List {
+            Text("Hary")
+            Text("Roger")
+            Text("Zoe")
+            
+        }
+    }
+}
+
 struct PersonDetailView: View {
     let person: Person
     
@@ -69,8 +96,8 @@ struct PersonDetailView: View {
                     HarryView(contact: contact)
                 case "roger":
                     RogerView(contact: contact)
-                case "Zoe":
-                    ZoeView(contact: contact)  
+                case "zoe":
+                    ZoeView(contact: contact)
                 default:
                     if let nameCard = person.nameCard {
                         AnyView(nameCard)
