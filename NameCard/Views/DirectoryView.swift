@@ -82,7 +82,6 @@ struct DirectoryView: View {
             let sortedContacts = contacts.sorted(by: { $0.name < $1.name })
             modelContext.delete(sortedContacts[index])
         }
-        
     }
 }
 
@@ -164,16 +163,15 @@ struct AddContactView: View {
                     TextField("Name", text: $name)
                     TextField("Title", text: $title)
                     TextField("Email", text: $email)
-                    
+                }
+                
+                Section("Category") {
                     Picker("Category", selection: $selectedCategory) {
                         Text("None").tag(nil as ContactCategory?)
                         ForEach(categories) { category in
                             Text(category.name).tag(category as ContactCategory?)
                         }
                     }
-                }
-                
-                Section {
                     Button("Add Category") {
                         showingAddCategory = true
                     }
@@ -214,7 +212,7 @@ struct AddContactView: View {
         do{
             try modelContext.save()
         } catch {
-            print(error)
+            print("Failed to save contact: \(error)")
         }
         dismiss()
     }
@@ -235,25 +233,26 @@ struct EditContactView: View {
     
     init(contact: StoredContact){
         self.contact = contact
-        _name = .init(wrappedValue: contact.name)
-        _title = .init(wrappedValue: contact.title)
-        _email = .init(wrappedValue: contact.email)
-        _selectedCategory = .init(wrappedValue: contact.category)
+        _name = State(initialValue: contact.name)
+        _title = State(initialValue: contact.title)
+        _email = State(initialValue: contact.email)
+        _selectedCategory = State(initialValue: contact.category)
     }
     
     var body: some View {
         Form {
-            Section(header: Text("Contact Information")) {
+            Section("Contact Information") {
                 TextField("Name", text: $name)
                 TextField("Title", text: $title)
                 TextField("Email", text: $email)
             }
             
-            Section(header: Text("Category")) {
+            Section("Category") {
                 Picker("Category", selection: $selectedCategory) {
-                   ForEach(categories) { category in
+                    Text("None").tag(nil as ContactCategory?)
+                    ForEach(categories) { category in
                         Text(category.name)
-                            .tag(Optional(category))
+                            .tag(category as ContactCategory?)
                     }
                 }
             }
@@ -292,12 +291,11 @@ struct EditContactView: View {
                 deleteContact()
             }
         } message: {
-            Text("Are you sure to delete this contact?")
+            Text("Are you sure you want to delete this contact?")
         }
     }
     
     private func updateContact() {
-        
         contact.name = name
         contact.title = title
         contact.email = email
@@ -306,7 +304,7 @@ struct EditContactView: View {
         do {
             try modelContext.save()
         } catch {
-            print(error)
+            print("Failed to update contact: \(error)")
         }
         dismiss()
     }
@@ -317,7 +315,7 @@ struct EditContactView: View {
         do {
             try modelContext.save()
         } catch {
-            print(error)
+            print("Failed to delete contact: \(error)")
         }
         dismiss()
     }
@@ -352,26 +350,26 @@ struct AddCategoryView: View {
                     .disabled(categoryName.isEmpty)
                 }
             }
-            }
-        }
-        
-        private func saveCategory() {
-            let newCategory = ContactCategory(
-                id: UUID(),
-                name: categoryName
-            )
-
-            modelContext.insert(newCategory)
-            
-            do {
-                try modelContext.save()
-            } catch {
-                print(error)
-            }
-                     
-            dismiss()
         }
     }
+    
+    private func saveCategory() {
+        let newCategory = ContactCategory(
+            id: UUID(),
+            name: categoryName
+        )
+        
+        modelContext.insert(newCategory)
+        
+        do {
+            try modelContext.save()
+        } catch {
+            print("Failed to save category: \(error)")
+        }
+        
+        dismiss()
+    }
+}
 
 #Preview {
     DirectoryView()
