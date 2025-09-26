@@ -373,5 +373,5 @@ struct AddCategoryView: View {
 
 #Preview {
     DirectoryView()
-        .modelContainer(for: [StoredContact.self, ContactCategory.self], inMemory: true)
+
 }
